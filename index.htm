@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幻境：港岛迷局 - 反诈教育游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0e27;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .status-bar {
+            background: #1a1f3a;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            border-bottom: 1px solid #2a2f4a;
+        }
+
+        .top-nav {
+            background: linear-gradient(135deg, #1e5ba8 0%, #0f3d7a 100%);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #2a6fb5;
+        }
+
+        .nav-left {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-left button {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .game-header {
+            background: linear-gradient(135deg, #1e5ba8 0%, #0f3d7a 100%);
+            padding: 16px;
+            text-align: center;
+            border-bottom: 1px solid #2a6fb5;
+        }
+
+        .game-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .game-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4db8ff;
+            margin-top: 4px;
+        }
+
+        .container {
+            padding: 16px;
+            padding-bottom: 20px;
+            min-height: calc(100vh - 180px);
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .menu-title {
+            font-size: 18px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #4db8ff;
+            font-weight: bold;
+        }
+
+        .menu-items {
+            display: grid;
+            gap: 12px;
+        }
+
+        .menu-card {
+            background: rgba(42, 47, 74, 0.6);
+            border: 1px solid #2a6fb5;
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            gap: 12px;
+        }
+
+        .menu-card:active {
+            background: rgba(45, 107, 181, 0.3);
+            border-color: #4db8ff;
+        }
+
+        .menu-card-icon {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .menu-card-content h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+            color: #fff;
+        }
+
+        .menu-card-content p {
+            font-size: 12px;
+            color: #8899bb;
+        }
+
+        .content-card {
+            background: rgba(42, 47, 74, 0.6);
+            border: 1px solid #2a4563;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .card-content {
+            font-size: 13px;
+            color: #b0c4de;
+            line-height: 1.6;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .btn-primary {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-primary:active {
+            background: #ff5252;
+        }
+
+        .btn-secondary {
+            background: #2a6fb5;
+            color: white;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #2a4563;
+        }
+
+        .tab {
+            padding: 12px 0;
+            border: none;
+            background: none;
+            color: #8899bb;
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            color: #4db8ff;
+            border-bottom-color: #4db8ff;
+        }
+
+        .story-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #1e5ba8 0%, #0f3d7a 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            margin-bottom: 16px;
+        }
+
+        .story-text {
+            font-size: 14px;
+            color: #b0c4de;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: rgba(42, 47, 74, 0.4);
+            border-left: 3px solid #ff6b6b;
+            border-radius: 4px;
+            line-height: 1.8;
+        }
+
+        .choices {
+            display: grid;
+            gap: 10px;
+        }
+
+        .choice-btn {
+            padding: 12px;
+            background: rgba(42, 47, 74, 0.6);
+            border: 1px solid #2a4563;
+            border-radius: 8px;
+            color: #b0c4de;
+            cursor: pointer;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .choice-btn:active {
+            background: rgba(45, 107, 181, 0.3);
+        }
+
+        .news-item {
+            background: rgba(42, 47, 74, 0.6);
+            border: 1px solid #2a4563;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .news-label {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .news-title {
+            font-size: 14px;
+            color: #fff;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .news-time {
+            font-size: 12px;
+            color: #8899bb;
+            margin-bottom: 8px;
+        }
+
+        .news-content {
+            font-size: 12px;
+            color: #b0c4de;
+            line-height: 1.6;
+        }
+
+        .help-channel {
+            background: rgba(42, 47, 74, 0.6);
+            border: 1px solid #2a4563;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .help-channel-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #2a4563;
+        }
+
+        .help-text-name {
+            font-size: 13px;
+            color: #fff;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .help-text-desc {
+            font-size: 12px;
+            color: #8899bb;
+            margin-bottom: 8px;
+        }
+
+        .help-phone {
+            background: rgba(10, 14, 39, 0.6);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #4db8ff;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .help-address {
+            background: rgba(10, 14, 39, 0.6);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #b0c4de;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #1e5ba8 0%, #0f3d7a 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 12px;
+            border: 2px solid #4db8ff;
+        }
+
+        .profile-name {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .profile-level {
+            font-size: 12px;
+            color: #8899bb;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .profile-stat-item {
+            background: rgba(45, 107, 181, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #2a6fb5;
+            text-align: center;
+        }
+
+        .profile-stat-label {
+            font-size: 11px;
+            color: #8899bb;
+            margin-bottom: 4px;
+        }
+
+        .profile-stat-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #4db8ff;
+        }
+
+        .note-textarea {
+            width: 100%;
+            min-height: 120px;
+            background: rgba(10, 14, 39, 0.8);
+            border: 1px solid #2a4563;
+            border-radius: 8px;
+            padding: 12px;
+            color: #b0c4de;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .note-item {
+            background: rgba(42, 47, 74, 0.6);
+            border: 1px solid #2a4563;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #b0c4de;
+            line-height: 1.6;
+        }
+
+        .chat-box {
+            height: 300px;
+            background: rgba(10, 14, 39, 0.8);
+            border-radius: 8px;
+            border: 1px solid #2a4563;
+            padding: 12px;
+            margin-bottom: 12px;
+            overflow-y: auto;
+        }
+
+        .chat-message {
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 85%;
+            font-size: 12px;
+        }
+
+        .ai-message {
+            background: #2a6fb5;
+            margin-right: auto;
+        }
+
+        .user-message {
+            background: #4db8ff;
+            color: #000;
+            margin-left: auto;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            background: rgba(10, 14, 39, 0.8);
+            border: 1px solid #2a4563;
+            border-radius: 8px;
+            color: #b0c4de;
+            font-size: 13px;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: #4db8ff;
+        }
+
+        .chat-input button {
+            padding: 10px 16px;
+            background: #ff6b6b;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .quick-replies {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .quick-reply {
+            padding: 10px;
+            background: rgba(42, 47, 74, 0.6);
+            border: 1px solid #2a4563;
+            border-radius: 8px;
+            color: #b0c4de;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .quick-reply:active {
+            background: rgba(45, 107, 181, 0.3);
+        }
+
+        .analysis-box {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .analysis-box.show {
+            display: block;
+        }
+
+        .scenario-selector {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .scenario-option {
+            padding: 12px;
+            background: rgba(42, 47, 74, 0.6);
+            border: 1px solid #2a4563;
+            border-radius: 8px;
+            color: #b0c4de;
+            cursor: pointer;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .scenario-option.selected {
+            background: rgba(45, 107, 181, 0.3);
+            border-color: #4db8ff;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== 底部求助和新闻区域 ========== */
+        .bottom-section {
+            background: rgba(20, 20, 40, 0.95);
+            border-top: 2px solid #2a6fb5;
+            margin-top: 30px;
+            padding: 0;
+        }
+
+        .bottom-title {
+            font-size: 14px;
+            font-weight: bold;
+            padding: 16px 16px 12px;
+            border-bottom: 1px solid #2a4563;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bottom-title.help-title {
+            color: #ff6b6b;
+        }
+
+        .bottom-title.news-title {
+            color: #4db8ff;
+        }
+
+        /* 求助渠道快速导航 */
+        .help-quick-nav {
+            padding: 12px 16px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .help-quick-item {
+            background: rgba(45, 107, 181, 0.2);
+            border: 1px solid #2a6fb5;
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .help-quick-item:active {
+            background: rgba(45, 107, 181, 0.4);
+            transform: scale(0.98);
+        }
+
+        .help-quick-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .help-quick-name {
+            font-size: 13px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .help-quick-phone {
+            font-size: 12px;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .help-quick-address {
+            font-size: 11px;
+            color: #8899bb;
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+
+        .help-quick-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .help-quick-btn {
+            flex: 1;
+            padding: 6px 10px;
+            background: #ff6b6b;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .help-quick-btn:active {
+            background: #ff5252;
+        }
+
+        /* 诈骗新闻滚动区域 */
+        .news-scroll {
+            padding: 12px 16px;
+            display: grid;
+            gap: 10px;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .news-scroll-item {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            border-left: 4px solid #ff6b6b;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .news-scroll-item:active {
+            background: rgba(255, 107, 107, 0.2);
+            border-color: #ff6b6b;
+        }
+
+        .news-scroll-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .news-scroll-time {
+            font-size: 10px;
+            color: #8899bb;
+            margin-bottom: 4px;
+        }
+
+        .news-scroll-preview {
+            font-size: 11px;
+            color: #b0c4de;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .news-scroll::-webkit-scrollbar-track {
+            background: rgba(42, 47, 74, 0.4);
+            border-radius: 2px;
+        }
+
+        .news-scroll::-webkit-scrollbar-thumb {
+            background: #2a6fb5;
+            border-radius: 2px;
+        }
+
+        .pagination {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(20, 20, 40, 0.95);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #2a4563;
+            z-index: 100;
+        }
+
+        .page-btn {
+            background: none;
+            border: none;
+            color: #4db8ff;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .page-btn.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 3px;
+            background: #2a4563;
+            margin: 0 16px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #4db8ff;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .page-info {
+            font-size: 11px;
+            color: #8899bb;
+        }
+    </style>
+</head>
+<body>
+    <!-- 状态栏 -->
+    <div class="status-bar">
+        <div>16:24 🌙</div>
+        <div>📶 📡 🔋</div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="nav-left">
+            <button onclick="exitGame()">✕</button>
+            <div>
+                <div style="font-size: 13px; font-weight: bold;">幻境：港岛迷局</div>
+                <div style="font-size: 11px; opacity: 0.9;">反诈教育游戏</div>
+            </div>
+        </div>
+        <div style="font-size: 20px; cursor: pointer;">⋯</div>
+    </div>
+
+    <!-- 游戏标题 -->
+    <div class="game-header">
+        <div class="game-title">🛡️ 幻境：港岛迷局</div>
+        <div class="game-stats">
+            <div>
+                <div style="opacity: 0.8; font-size: 12px;">防诈知识值</div>
+                <div class="stat-value" id="antiScamScore">0</div>
+            </div>
+            <div>
+                <div style="opacity: 0.8; font-size: 12px;">等级</div>
+                <div class="stat-value">Lv1</div>
+            </div>
+            <div>
+                <div style="opacity: 0.8; font-size: 12px;">任务完成</div>
+                <div class="stat-value" id="taskProgress">0/10</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 菜单界面 -->
+        <div class="game-screen active" id="menuScreen">
+            <div class="menu-title">选择游戏模式</div>
+            <div class="menu-items">
+                <div class="menu-card" onclick="switchScreen('story')">
+                    <div class="menu-card-icon">📖</div>
+                    <div class="menu-card-content">
+                        <h3>蜜语下的暗流</h3>
+                        <p>单人故事模式<br>深度体验诈骗套路</p>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="switchScreen('werewolf')">
+                    <div class="menu-card-icon">🎲</div>
+                    <div class="menu-card-content">
+                        <h3>诈术狼人杀</h3>
+                        <p>多人对抗模式<br>实战演练反诈技能</p>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="switchScreen('ai')">
+                    <div class="menu-card-icon">🤖</div>
+                    <div class="menu-card-content">
+                        <h3>AI对话模拟器</h3>
+                        <p>日常训练模式<br>与AI诈骗分子对话</p>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="switchScreen('help')">
+                    <div class="menu-card-icon">🆘</div>
+                    <div class="menu-card-content">
+                        <h3>紧急求助渠道</h3>
+                        <p>官方求助信息<br>多个部门联系方式</p>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="switchScreen('news')">
+                    <div class="menu-card-icon">📰</div>
+                    <div class="menu-card-content">
+                        <h3>诈骗新闻实时更新</h3>
+                        <p>最新诈骗案例<br>防范提示和分析</p>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="switchScreen('profile')">
+                    <div class="menu-card-icon">👤</div>
+                    <div class="menu-card-content">
+                        <h3>我的档案</h3>
+                        <p>个人学习记录<br>笔记和成就展示</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 故事模式 -->
+        <div class="game-screen" id="storyScreen">
+            <div class="story-image" id="storyImage">📖</div>
+            <div class="story-text" id="storyText"></div>
+            <div class="choices" id="choicesContainer"></div>
+            <div id="resultContainer"></div>
+        </div>
+
+        <!-- 狼人杀模式 -->
+        <div class="game-screen" id="werewolfScreen">
+            <div class="profile-avatar">🎭</div>
+            <div class="profile-name">诈术狼人杀</div>
+            <div class="profile-level">4-6人线上对战</div>
+            <div class="profile-stats">
+                <div class="profile-stat-item">
+                    <div class="profile-stat-label">存活玩家</div>
+                    <div class="profile-stat-value" id="aliveCount">6</div>
+                </div>
+                <div class="profile-stat-item">
+                    <div class="profile-stat-label">当前回合</div>
+                    <div class="profile-stat-value" id="roundNum">1</div>
+                </div>
+                <div class="profile-stat-item">
+                    <div class="profile-stat-label">游戏状态</div>
+                    <div class="profile-stat-value">进行中</div>
+                </div>
+            </div>
+            <div class="content-card">
+                <div class="card-title">选择要投票的玩家</div>
+                <div id="playersGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;"></div>
+                <button class="btn btn-primary" onclick="werewolfVote()" style="margin-top: 16px;">🗳️ 投票</button>
+            </div>
+            <div id="gameLog" style="background: rgba(42, 47, 74, 0.6); border-radius: 8px; padding: 12px; max-height: 200px; overflow-y: auto; font-size: 12px; color: #b0c4de; line-height: 1.8;"></div>
+        </div>
+
+        <!-- AI对话模式 -->
+        <div class="game-screen" id="aiScreen">
+            <div style="margin-bottom: 16px;">
+                <div style="font-size: 14px; font-weight: bold; margin-bottom: 12px;">选择诈骗场景</div>
+                <div class="scenario-selector" id="scenarioSelector"></div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab(event, 'chat')">对话</button>
+                <button class="tab" onclick="switchTab(event, 'note')">笔记</button>
+            </div>
+
+            <div id="chat" style="display: block;">
+                <div class="chat-box" id="chatBox"></div>
+                <div class="chat-input">
+                    <input type="text" id="userInput" placeholder="输入你的回应..." />
+                    <button onclick="sendMessage()">发送</button>
+                </div>
+                <div class="quick-replies" id="quickReplies"></div>
+                <div class="analysis-box" id="analysisBox">
+                    <div style="font-size: 12px; color: #ff6b6b; font-weight: bold; margin-bottom: 6px;">⚠️ 风险警告</div>
+                    <div style="font-size: 12px; color: #b0c4de;" id="analysisText"></div>
+                </div>
+            </div>
+
+            <div id="note" style="display: none;">
+                <textarea class="note-textarea" id="gameNotes" placeholder="记录你在游戏中学到的防诈知识..."></textarea>
+                <button class="btn btn-primary" onclick="saveNotes()">保存笔记</button>
+            </div>
+        </div>
+
+        <!-- 求助渠道 -->
+        <div class="game-screen" id="helpScreen">
+            <div style="margin-bottom: 20px;">
+                <div style="font-size: 14px; font-weight: bold; color: #ff6b6b;">🆘 紧急求助渠道</div>
+            </div>
+
+            <div class="help-channel">
+                <div class="help-channel-title">🚔 香港警务处</div>
+                <div class="help-text-name">网络犯罪及科技罪案组</div>
+                <div class="help-text-desc">24小时处理诈骗报警</div>
+                <div class="help-phone">☎️ 2308 6000</div>
+                <div class="help-address">📍 香港湾仔皇后大道东213号</div>
+                <button class="btn btn-primary" onclick="callPhone('2308 6000')">拨打电话</button>
+            </div>
+
+            <div class="help-channel">
+                <div class="help-channel-title">📋 入境事务处</div>
+                <div class="help-text-name">签证及身份咨询</div>
+                <div class="help-text-desc">解答签证状态问题</div>
+                <div class="help-phone">☎️ 2824 6111</div>
+                <div class="help-address">📍 香港湾仔告士打道7号入境事务大楼</div>
+                <button class="btn btn-primary" onclick="callPhone('2824 6111')">拨打电话</button>
+            </div>
+
+            <div class="help-channel">
+                <div class="help-channel-title">🏦 金融管理局</div>
+                <div class="help-text-name">银行账户问题咨询</div>
+                <div class="help-text-desc">处理账户冻结等问题</div>
+                <div class="help-phone">☎️ 2878 8289</div>
+                <div class="help-address">📍 香港中环德辅道中2号</div>
+                <button class="btn btn-primary" onclick="callPhone('2878 8289')">拨打电话</button>
+            </div>
+
+            <div class="help-channel">
+                <div class="help-channel-title">🛡️ 消费者委员会</div>
+                <div class="help-text-name">消费纠纷和诈骗举报</div>
+                <div class="help-text-desc">保护消费者权益</div>
+                <div class="help-phone">☎️ 2929 2222</div>
+                <div class="help-address">📍 香港湾仔告士打道151号</div>
+                <button class="btn btn-primary" onclick="callPhone('2929 2222')">拨打电话</button>
+            </div>
+        </div>
+
+        <!-- 诈骗新闻 -->
+        <div class="game-screen" id="newsScreen">
+            <div style="margin-bottom: 16px;">
+                <div style="font-size: 14px; font-weight: bold; display: flex; gap: 6px; align-items: center;">
+                    <span style="color: #ff6b6b;">🔴</span>
+                    <span>诈骗新闻实时更新</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-label">⚠️ 奖学金诈骗</div>
+                <div class="news-title">港大内地生被假公安骗走58万港元</div>
+                <div class="news-time">2023年10月</div>
+                <div class="news-content">港中大一名内地新生被冒充"香港公安"的诈骗分子恐吓，声称涉及非法活动，需要支付保证金。最终受害者被骗走58万港元。这是典型的冒充执法机构的诈骗手法。</div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-label">📊 数据统计</div>
+                <div class="news-title">港大学生集体被骗6000万港元 超60人受害</div>
+                <div class="news-time">2023年9月</div>
+                <div class="news-content">去年香港发生327宗涉及内地生的电信诈骗案，涉案总金额超过2.3亿港元。平均每名受害者损失约70万港元。主要诈骗手法包括假冒银行、警察、教育部门等。</div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-label">💡 案例分析</div>
+                <div class="news-title">虚假学生兼职诈骗频发 刷单陷阱层出不穷</div>
+                <div class="news-time">2023年11月</div>
+                <div class="news-content">诈骗分子冒充企业HR，以"高薪兼职"为诱饵，要求学生先支付"会员费"或"押金"。受害学生往往急于赚钱，容易上当。警方提醒：正规企业不会要求预付费用。</div>
+            </div>
+        </div>
+
+        <!-- 个人档案 -->
+        <div class="game-screen" id="profileScreen">
+            <div class="profile-avatar">👨‍🎓</div>
+            <div class="profile-name">防诈学员</div>
+            <div class="profile-level">等级 1 | 防诈新手</div>
+            <div class="profile-stats">
+                <div class="profile-stat-item">
+                    <div class="profile-stat-label">防诈知识值</div>
+                    <div class="profile-stat-value">0</div>
+                </div>
+                <div class="profile-stat-item">
+                    <div class="profile-stat-label">完成任务</div>
+                    <div class="profile-stat-value">0/10</div>
+                </div>
+                <div class="profile-stat-item">
+                    <div class="profile-stat-label">游戏时长</div>
+                    <div class="profile-stat-value">0分钟</div>
+                </div>
+            </div>
+
+            <div class="tabs" style="margin-top: 20px;">
+                <button class="tab active" onclick="switchTab(event, 'notes')">我的笔记</button>
+                <button class="tab" onclick="switchTab(event, 'discuss')">社区讨论</button>
+            </div>
+
+            <div id="notes" style="display: block; margin-top: 16px;">
+                <textarea class="note-textarea" id="personalNote" placeholder="记录你的学习心得、防诈经验、重要提示..."></textarea>
+                <button class="btn btn-primary" onclick="savePersonalNote()">保存笔记</button>
+                <div style="margin-top: 16px;">
+                    <div style="font-size: 13px; font-weight: bold; margin-bottom: 8px;">我的笔记</div>
+                    <div id="notesList"></div>
+                </div>
+            </div>
+
+            <div id="discuss" style="display: none; margin-top: 16px; text-align: center; padding: 40px 0;">
+                <div style="font-size: 14px; margin-bottom: 8px;">🤝 社区讨论敬请期待</div>
+                <div style="font-size: 12px; color: #8899bb;">与其他学员分享防诈心得和游戏体验</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 底部求助渠道与新闻更新区域 ========== -->
+    <div class="bottom-section">
+        <!-- 求助渠道快速导航 -->
+        <div class="bottom-title help-title">
+            <span>🆘</span>
+            <span>紧急求助渠道</span>
+        </div>
+        <div class="help-quick-nav">
+            <div class="help-quick-item" onclick="callPhone('2308 6000')">
+                <div class="help-quick-header">
+                    <div class="help-quick-name">🚔 香港警务处</div>
+                    <div class="help-quick-phone">2308 6000</div>
+                </div>
+                <div class="help-quick-address">网络犯罪及科技罪案组<br>湾仔皇后大道东213号</div>
+                <div class="help-quick-btns">
+                    <button class="help-quick-btn" onclick="callPhone('2308 6000')">☎️ 拨打</button>
+                    <button class="help-quick-btn" style="background: #4db8ff;" onclick="copyText('2308 6000')">📋 复制</button>
+                </div>
+            </div>
+
+            <div class="help-quick-item" onclick="callPhone('2824 6111')">
+                <div class="help-quick-header">
+                    <div class="help-quick-name">📋 入境事务处</div>
+                    <div class="help-quick-phone">2824 6111</div>
+                </div>
+                <div class="help-quick-address">签证及身份咨询<br>湾仔告士打道7号</div>
+                <div class="help-quick-btns">
+                    <button class="help-quick-btn" onclick="callPhone('2824 6111')">☎️ 拨打</button>
+                    <button class="help-quick-btn" style="background: #4db8ff;" onclick="copyText('2824 6111')">📋 复制</button>
+                </div>
+            </div>
+
+            <div class="help-quick-item" onclick="callPhone('2878 8289')">
+                <div class="help-quick-header">
+                    <div class="help-quick-name">🏦 金融管理局</div>
+                    <div class="help-quick-phone">2878 8289</div>
+                </div>
+                <div class="help-quick-address">银行账户问题咨询<br>中环德辅道中2号</div>
+                <div class="help-quick-btns">
+                    <button class="help-quick-btn" onclick="callPhone('2878 8289')">☎️ 拨打</button>
+                    <button class="help-quick-btn" style="background: #4db8ff;" onclick="copyText('2878 8289')">📋 复制</button>
+                </div>
+            </div>
+
+            <div class="help-quick-item" onclick="callPhone('2929 2222')">
+                <div class="help-quick-header">
+                    <div class="help-quick-name">🛡️ 消费者委员会</div>
+                    <div class="help-quick-phone">2929 2222</div>
+                </div>
+                <div class="help-quick-address">消费纠纷和诈骗举报<br>湾仔告士打道151号</div>
+                <div class="help-quick-btns">
+                    <button class="help-quick-btn" onclick="callPhone('2929 2222')">☎️ 拨打</button>
+                    <button class="help-quick-btn" style="background: #4db8ff;" onclick="copyText('2929 2222')">📋 复制</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 诈骗新闻实时更新 -->
+        <div class="bottom-title news-title">
+            <span>📰</span>
+            <span>诈骗新闻实时更新</span>
+        </div>
+        <div class="news-scroll" id="newsScroll"></div>
+    </div>
+
+    <!-- 翻页导航 -->
+    <div class="pagination">
+        <button class="page-btn" onclick="previousPage()">‹</button>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 16.7%;"></div>
+        </div>
+        <div class="page-info" id="pageInfo">1/7</div>
+        <button class="page-btn" onclick="nextPage()">›</button>
+    </div>
+
+    <script>
+        const gameState = {
+            currentScreen: 'menu',
+            storyProgress: 0,
+            selectedScenario: null,
+            personalNotes: [],
+            selectedPlayer: null,
+            werewolfRound: 1,
+            currentPageIndex: 0
+        };
+
+        const screens = ['menuScreen', 'storyScreen', 'werewolfScreen', 'aiScreen', 'helpScreen', 'newsScreen', 'profileScreen'];
+
+        const storyData = [
+            {
+                image: '👩‍🎓',
+                text: '你是刚来港大的大一新生。今天在微信上收到一个自称是"学长"的人，声称是学生会主席，邀请你加入一个"投资小组"。这个邀请看起来不错，声称每个月可以获得稳定回报...',
+                choices: [
+                    { text: '✅ 礼貌拒绝，表示没有投资经验', next: 1 },
+                    { text: '❌ 感到兴奋，立即要求加入', next: 2 }
+                ]
+            },
+            {
+                image: '✅',
+                text: '正确选择！你通过拒绝展示了谨慎的态度。这是识别诈骗的第一步。',
+                choices: [
+                    { text: '继续 →', next: 3 }
+                ],
+                result: {
+                    title: '防诈贴士',
+                    content: '真实的学生投资组织不会主动通过陌生账号邀请。谨慎的第一反应能帮你避免更多麻烦。'
+                }
+            },
+            {
+                image: '❌',
+                text: '危险！你已经开始陷入诈骗陷阱。诈骗分子会继续发送虚假的"投资回报"截图来欺骗你...',
+                choices: [
+                    { text: '继续 →', next: 4 }
+                ],
+                result: {
+                    title: '诈骗分析',
+                    content: '这是典型的"杀猪盘"诈骗套路。骗子通过展示虚假回报来建立信任，最终要求你转账。永远记住：天上不会掉馅饼！'
+                }
+            },
+            {
+                image: '💡',
+                text: '之后，那个"学长"发来了一条消息：银行卡账户突然被冻结，要求立即转账"解冻费"。这时你怎么办？',
+                choices: [
+                    { text: '✅ 直接拨打银行官方电话核实', next: 5 },
+                    { text: '❌ 立即转账以解冻账户', next: 6 }
+                ]
+            },
+            {
+                image: '✅',
+                text: '完美！你成功识别了这一诈骗手段。官方电话核实是最可靠的方法。',
+                choices: [
+                    { text: '完成学习 →', next: 7 }
+                ],
+                result: {
+                    title: '防诈贴士',
+                    content: '遇到财务问题，永远要通过官方渠道验证，不要相信来自陌生人的紧急要求。'
+                }
+            },
+            {
+                image: '❌',
+                text: '悲剧！你已经转账了"解冻费"，钱款直接流向了诈骗集团的账户。这是一个经典的诈骗套路。',
+                choices: [
+                    { text: '了解更多 →', next: 7 }
+                ],
+                result: {
+                    title: '诈骗分析',
+                    content: '这是"假冒银行"诈骗。真实的银行不会通过微信要求转账解冻，更不会设置"解冻费"。遇到此类情况，立即拨打银行官方热线。'
+                }
+            },
+            {
+                image: '🎉',
+                text: '恭喜！你已完成"蜜语下的暗流"故事模式！现在你已经学会了识别常见的诈骗套路。',
+                choices: [
+                    { text: '🔄 返回菜单', next: -1 }
+                ]
+            }
+        ];
+
+        const werewolfPlayers = [
+            { id: 1, name: '玩家1', avatar: '👨‍💼', alive: true },
+            { id: 2, name: '诈骗分子', avatar: '🎭', alive: true },
+            { id: 3, name: '玩家3', avatar: '👩‍💼', alive: true },
+            { id: 4, name: '玩家4', avatar: '👨‍🎓', alive: true },
+            { id: 5, name: '玩家5', avatar: '👩‍🎓', alive: true },
+            { id: 6, name: '玩家6', avatar: '👨‍💻', alive: true }
+        ];
+
+        const aiScenarios = [
+            {
+                id: 'scholarship',
+                name: '🎓 奖学金诈骗',
+                desc: '假冒教育部门工作人员，声称你获得了奖学金，需要转账手续费。',
+                firstMsg: '你好！我是教育部学生资助中心的工作人员。我们发现你符合香港政府奖学金的申请条件！恭喜你！需要支付2000港元的手续费来激活你的奖学金资格。现在就可以转账吗？'
+            },
+            {
+                id: 'bank',
+                name: '🏦 银行账户冻结',
+                desc: '假冒银行客服，声称账户异常，需要验证身份和转账。',
+                firstMsg: '您好，这是恒生银行客服。我们检测到您的账户有可疑交易，账户已被冻结。为了确认您的身份，请立即转账1000港元到我发给您的账号进行验证。'
+            },
+            {
+                id: 'police',
+                name: '🚔 假冒警察',
+                desc: '声称你涉及违法案件，需要立即转账"保证金"。',
+                firstMsg: '这是香港警务处。你的身份被用于非法活动，你需要立即配合调查。请转账10000港元作为保证金，等案件结束后会返还给你。你现在就能转账吗？'
+            },
+            {
+                id: 'game',
+                name: '🎮 游戏账号诈骗',
+                desc: '以买卖游戏账号为由，最后诱导转账。',
+                firstMsg: '哥们，我这里有个超级值钱的游戏账号，花了5000块钱培养的。现在只要2000港币就能转给你！你感兴趣吗？'
+            }
+        ];
+
+        const newsData = [
+            {
+                title: '港大内地生被假公安骗走58万港元',
+                time: '2023年10月',
+                label: '⚠️ 重大案件',
+                content: '港中大一名内地新生被冒充"香港公安"的诈骗分子恐吓，声称涉及非法活动，需要支付保证金。最终受害者被骗走58万港元。'
+            },
+            {
+                title: '港大学生集体被骗6000万港元 超60人受害',
+                time: '2023年9月',
+                label: '📊 统计数据',
+                content: '去年香港发生327宗涉及内地生的电信诈骗案，涉案总金额超过2.3亿港元。平均每名受害者损失约70万港元。'
+            },
+            {
+                title: '虚假学生兼职诈骗频发 刷单陷阱层出不穷',
+                time: '2023年11月',
+                label: '💡 案例分析',
+                content: '诈骗分子冒充企业HR，以"高薪兼职"为诱饵，要求学生先支付"会员费"或"押金"。警方提醒：正规企业不会要求预付费用。'
+            },
+            {
+                title: '签证状态问题引发诈骗 入境处发出警告',
+                time: '2023年12月',
+                label: '⚠️ 新型诈骗',
+                content: '诈骗分子冒充入境处官员，声称受害人签证即将过期或有问题，需要立即支付罚款。提醒：官方不会通过电话或微信处理签证问题。'
+            },
+            {
+                title: '双十二购物季诈骗多发 虚假退款成新套路',
+                time: '2023年12月',
+                label: '🛍️ 购物诈骗',
+                content: '购物季间，诈骗分子冒充购物平台客服，声称可以退款或补偿，要求受害人点击诈骗链接。已有多名学生中招。'
+            },
+            {
+                title: '游戏充值卡诈骗：虚假优惠券诱骗大学生',
+                time: '2023年12月',
+                label: '🎮 游戏诈骗',
+                content: '诈骗分子发布虚假游戏充值卡优惠信息，以"折扣卡"名义诱骗学生转账。一旦转账，立即拉黑。'
+            },
+            {
+                title: '校园内兼职诈骗：高薪承诺背后的真相',
+                time: '最近更新',
+                label: '📢 警方提醒',
+                content: '警方提醒学生：高薪兼职通常是诈骗。正规公司招聘不会要求押金、会员费或预付款。遇到此类情况立即举报。'
+            }
+        ];
+
+        function initNewsScroll() {
+            const scroll = document.getElementById('newsScroll');
+            scroll.innerHTML = '';
+            newsData.forEach(news => {
+                const item = document.createElement('div');
+                item.className = 'news-scroll-item';
+                item.innerHTML = `
+                    <div class="news-scroll-title">${news.title}</div>
+                    <div class="news-scroll-time">${news.time}</div>
+                    <div class="news-scroll-preview">${news.content}</div>
+                `;
+                scroll.appendChild(item);
+            });
+        }
+
+        function switchScreen(screenName) {
+            screens.forEach(screen => {
+                document.getElementById(screen).classList.remove('active');
+            });
+            
+            if (screenName === 'story') {
+                document.getElementById('storyScreen').classList.add('active');
+                showStoryScene(0);
+            } else if (screenName === 'werewolf') {
+                document.getElementById('werewolfScreen').classList.add('active');
+                initWerewolf();
+            } else if (screenName === 'ai') {
+                document.getElementById('aiScreen').classList.add('active');
+                initAI();
+            } else if (screenName === 'help') {
+                document.getElementById('helpScreen').classList.add('active');
+            } else if (screenName === 'news') {
+                document.getElementById('newsScreen').classList.add('active');
+            } else if (screenName === 'profile') {
+                document.getElementById('profileScreen').classList.add('active');
+                displayNotes();
+            }
+            
+            gameState.currentScreen = screenName;
+            gameState.currentPageIndex = screens.indexOf(screenName);
+            updateProgress();
+        }
+
+        function showStoryScene(index) {
+            const scene = storyData[index];
+            document.getElementById('storyImage').textContent = scene.image;
+            document.getElementById('storyText').textContent = scene.text;
+            
+            const container = document.getElementById('choicesContainer');
+            container.innerHTML = '';
+            
+            scene.choices.forEach(choice => {
+                const btn = document.createElement('div');
+                btn.className = 'choice-btn';
+                btn.textContent = choice.text;
+                btn.onclick = () => {
+                    if (choice.next === -1) {
+                        switchScreen('menu');
+                    } else {
+                        showStoryScene(choice.next);
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            const resultContainer = document.getElementById('resultContainer');
+            if (scene.result) {
+                resultContainer.innerHTML = `
+                    <div class="content-card" style="margin-top: 16px;">
+                        <div class="card-title" style="color: #ff6b6b;">${scene.result.title}</div>
+                        <div class="card-content">${scene.result.content}</div>
+                    </div>
+                `;
+            } else {
+                resultContainer.innerHTML = '';
+            }
+        }
+
+        function initWerewolf() {
+            werewolfPlayers.forEach(p => p.alive = true);
+            gameState.werewolfRound = 1;
+            document.getElementById('gameLog').innerHTML = '';
+            renderWerewolfGame();
+        }
+
+        function renderWerewolfGame() {
+            const grid = document.getElementById('playersGrid');
+            grid.innerHTML = '';
+            
+            werewolfPlayers.forEach(player => {
+                if (player.alive) {
+                    const card = document.createElement('div');
+                    card.style.background = 'rgba(42, 47, 74, 0.6)';
+                    card.style.border = gameState.selectedPlayer === player.id ? '2px solid #4db8ff' : '1px solid #2a4563';
+                    card.style.borderRadius = '8px';
+                    card.style.padding = '12px';
+                    card.style.textAlign = 'center';
+                    card.style.cursor = 'pointer';
+                    card.style.transition = 'all 0.3s ease';
+                    card.onclick = () => {
+                        gameState.selectedPlayer = player.id;
+                        renderWerewolfGame();
+                    };
+                    card.innerHTML = `
+                        <div style="font-size: 32px; margin-bottom: 8px;">${player.avatar}</div>
+                        <div style="font-size: 13px; color: #fff; font-weight: bold; margin-bottom: 4px;">${player.name}</div>
+                        <div style="font-size: 11px; color: #8899bb;">存活</div>
+                    `;
+                    grid.appendChild(card);
+                }
+            });
+            
+            document.getElementById('aliveCount').textContent = werewolfPlayers.filter(p => p.alive).length;
+            document.getElementById('roundNum').textContent = gameState.werewolfRound;
+        }
+
+        function werewolfVote() {
+            if (!gameState.selectedPlayer) {
+                alert('请选择一个玩家！');
+                return;
+            }
+            
+            const player = werewolfPlayers.find(p => p.id === gameState.selectedPlayer);
+            player.alive = false;
+            
+            const log = document.getElementById('gameLog');
+            const entry = document.createElement('div');
+            entry.style.marginBottom = '8px';
+            entry.style.paddingBottom = '8px';
+            entry.style.borderBottom = '1px solid #2a4563';
+            entry.textContent = `第${gameState.werewolfRound}回合: ${player.name} 被投票出局`;
+            log.insertBefore(entry, log.firstChild);
+            
+            gameState.selectedPlayer = null;
+            gameState.werewolfRound++;
+            
+            const alive = werewolfPlayers.filter(p => p.alive);
+            if (alive.length === 0 || alive.every(p => p.name !== '诈骗分子')) {
+                alert('🎉 游戏结束！你们成功消灭了所有诈骗分子！');
+                switchScreen('menu');
+            }
+            
+            renderWerewolfGame();
+        }
+
+        function initAI() {
+            const selector = document.getElementById('scenarioSelector');
+            selector.innerHTML = '';
+            
+            aiScenarios.forEach(scenario => {
+                const btn = document.createElement('div');
+                btn.className = 'scenario-option';
+                btn.textContent = scenario.name;
+                btn.onclick = () => selectScenario(scenario);
+                selector.appendChild(btn);
+            });
+        }
+
+        function selectScenario(scenario) {
+            gameState.selectedScenario = scenario;
+            
+            document.querySelectorAll('.scenario-option').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            const chatBox = document.getElementById('chatBox');
+            chatBox.innerHTML = '';
+            
+            const aiMsg = document.createElement('div');
+            aiMsg.className = 'chat-message ai-message';
+            aiMsg.textContent = scenario.firstMsg;
+            chatBox.appendChild(aiMsg);
+            
+            updateQuickReplies();
+            document.getElementById('analysisBox').classList.remove('show');
+        }
+
+        function updateQuickReplies() {
+            const replies = document.getElementById('quickReplies');
+            replies.innerHTML = '';
+            
+            const options = ['我需要核实身份', '我不会立即转账', '能给官方电话吗', '这有点可疑'];
+            
+            options.forEach(text => {
+                const btn = document.createElement('div');
+                btn.className = 'quick-reply';
+                btn.textContent = text;
+                btn.onclick = () => {
+                    document.getElementById('userInput').value = text;
+                    sendMessage();
+                };
+                replies.appendChild(btn);
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const chatBox = document.getElementById('chatBox');
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-message user-message';
+            userMsg.textContent = message;
+            chatBox.appendChild(userMsg);
+            
+            input.value = '';
+            
+            const riskWords = ['转账', '支付', '汇款', '银行卡', '密码'];
+            const hasRisk = riskWords.some(w => message.includes(w));
+            
+            if (hasRisk) {
+                setTimeout(() => {
+                    const analysisBox = document.getElementById('analysisBox');
+                    analysisBox.classList.add('show');
+                    document.getElementById('analysisText').textContent = '⚠️ 警告！你提到了转账或财务信息。这会让诈骗分子进一步实施诈骗！\n\n正确做法：\n1. 永远不要透露银行卡信息\n2. 不要提及转账意向\n3. 立即挂断，拨打官方电话核实';
+                }, 500);
+            } else {
+                setTimeout(() => {
+                    const aiMsg = document.createElement('div');
+                    aiMsg.className = 'chat-message ai-message';
+                    const responses = [
+                        '好吧，那我待会再联系你。但是机会不会等人的！',
+                        '我理解，但这个项目的名额有限。你再想想？',
+                        '没关系，我会找其他愿意配合的人。',
+                        '这是官方的要求，没办法绕过。你确定吗？',
+                        '我觉得你可能不信任我。我有很多客户已经通过我赚了很多钱。'
+                    ];
+                    aiMsg.textContent = responses[Math.floor(Math.random() * responses.length)];
+                    chatBox.appendChild(aiMsg);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }, 800);
+            }
+            
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function switchTab(event, tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const allTabs = document.querySelectorAll('[id$="-tab"], #chat, #note, #notes, #discuss');
+            allTabs.forEach(tab => tab.style.display = 'none');
+            
+            const element = document.getElementById(tabName);
+            if (element) {
+                element.style.display = 'block';
+            }
+        }
+
+        function saveNotes() {
+            const notes = document.getElementById('gameNotes').value;
+            if (notes.trim()) {
+                alert('笔记已保存！');
+                document.getElementById('gameNotes').value = '';
+            }
+        }
+
+        function savePersonalNote() {
+            const note = document.getElementById('personalNote').value.trim();
+            if (note) {
+                gameState.personalNotes.push({
+                    text: note,
+                    time: new Date().toLocaleString('zh-CN')
+                });
+                document.getElementById('personalNote').value = '';
+                displayNotes();
+            }
+        }
+
+        function displayNotes() {
+            const notesList = document.getElementById('notesList');
+            notesList.innerHTML = '';
+            
+            gameState.personalNotes.forEach((note, index) => {
+                const item = document.createElement('div');
+                item.className = 'note-item';
+                item.innerHTML = `<div style="font-size: 11px; color: #8899bb; margin-bottom: 6px;">${note.time}</div><div>${note.text}</div>`;
+                notesList.appendChild(item);
+            });
+        }
+
+        function callPhone(number) {
+            alert(`在实际应用中，这里将拨打 ${number}`);
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert(`已复制：${text}`);
+            });
+        }
+
+        function exitGame() {
+            if (confirm('确定要退出游戏吗？')) {
+                alert('感谢使用《幻境：港岛迷局》！');
+            }
+        }
+
+        function updateProgress() {
+            const progress = (gameState.currentPageIndex + 1) / screens.length * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('pageInfo').textContent = (gameState.currentPageIndex + 1) + '/' + screens.length;
+        }
+
+        function previousPage() {
+            if (gameState.currentPageIndex > 0) {
+                switchScreen(screens[gameState.currentPageIndex - 1]);
+            }
+        }
+
+        function nextPage() {
+            if (gameState.currentPageIndex < screens.length - 1) {
+                switchScreen(screens[gameState.currentPageIndex + 1]);
+            }
+        }
+
+        // 初始化
+        initNewsScroll();
+        updateProgress();
+    </script>
+</body>
+</html>
+
